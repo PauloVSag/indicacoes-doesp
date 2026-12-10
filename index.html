@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Indicações — Autores, Municípios, Secretarias &amp; Datas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>Painel de Indicações</h1>
+        <p class="subtitle">Análise agregada por <strong>Autor</strong>, <strong>Município</strong>, <strong>Secretaria Provável</strong> e <strong>Data de Publicação</strong></p>
+      </div>
+      <div class="upload-box">
+        <button type="button" id="btnRunScript" class="btn-upload">
+          Atualizar via Python
+        </button>
+        <span id="updateStatus" class="file-badge" aria-live="polite">Pronto</span>
+      </div>
+      <div class="upload-box">
+        <label for="csvFileInput" class="btn-upload" title="Carregar outro arquivo CSV">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Carregar outro CSV
+        </label>
+        <input type="file" id="csvFileInput" accept=".csv" />
+        <span id="fileNameBadge" class="file-badge">indicacoes.csv</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="periodsContainer"></div>
+  </main>
+
+  <template id="periodBlockTemplate">
+    <section class="period-block" data-period-key="">
+      <div class="period-header">
+        <h2 class="period-title"></h2>
+        <span class="period-range"></span>
+      </div>
+
+      <section class="kpi-grid" aria-label="Resumo do Período">
+        <div class="kpi-card">
+          <span class="kpi-label">Total de Indicações</span>
+          <strong class="kpi-value kpi-entries">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Valor Total Indicado</span>
+          <strong class="kpi-value kpi-value-total">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Autores Únicos</span>
+          <strong class="kpi-value kpi-autors">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Municípios Únicos</span>
+          <strong class="kpi-value kpi-municipios">—</strong>
+        </div>
+      </section>
+
+      <section class="lists-grid">
+        <article class="panel" data-dimension="autor">
+          <div class="panel-header">
+            <div class="panel-title-row">
+              <h3>Por Autor</h3>
+              <span class="count-pill">0</span>
+            </div>
+            <div class="controls">
+              <input type="search" class="search-input" placeholder="Filtrar autor..." aria-label="Filtrar autor" />
+              <div class="sort-group" role="group" aria-label="Ordenar autores por">
+                <button type="button" class="sort-btn active" data-sort="count">Quantidade de indicações</button>
+                <button type="button" class="sort-btn" data-sort="value">Valor total</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrapper table-wrapper-compact">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-rank">#</th>
+                  <th class="col-name">Autor</th>
+                  <th class="col-num">Quantidade de indicações</th>
+                  <th class="col-val">Valor total</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel" data-dimension="municipio">
+          <div class="panel-header">
+            <div class="panel-title-row">
+              <h3>Por Município</h3>
+              <span class="count-pill">0</span>
+            </div>
+            <div class="controls">
+              <input type="search" class="search-input" placeholder="Filtrar município..." aria-label="Filtrar município" />
+              <div class="sort-group" role="group" aria-label="Ordenar municípios por">
+                <button type="button" class="sort-btn active" data-sort="count">Quantidade de indicações</button>
+                <button type="button" class="sort-btn" data-sort="value">Valor total</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrapper table-wrapper-compact">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-rank">#</th>
+                  <th class="col-name">Município</th>
+                  <th class="col-num">Quantidade de indicações</th>
+                  <th class="col-val">Valor total</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="lists-grid lists-grid-secondary">
+        <article class="panel" data-dimension="secretaria_provavel">
+          <div class="panel-header">
+            <div class="panel-title-row">
+              <h3>Por Secretaria Provável</h3>
+              <span class="count-pill">0</span>
+            </div>
+            <div class="controls">
+              <input type="search" class="search-input" placeholder="Filtrar secretaria..." aria-label="Filtrar secretaria provável" />
+              <div class="sort-group" role="group" aria-label="Ordenar secretarias por">
+                <button type="button" class="sort-btn active" data-sort="count">Quantidade de indicações</button>
+                <button type="button" class="sort-btn" data-sort="value">Valor total</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrapper table-wrapper-compact">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-rank">#</th>
+                  <th class="col-name">Secretaria Provável</th>
+                  <th class="col-num">Quantidade de indicações</th>
+                  <th class="col-val">Valor total</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel" data-dimension="data_publicacao">
+          <div class="panel-header">
+            <div class="panel-title-row">
+              <h3>Por Data da Publicação</h3>
+              <span class="count-pill">0</span>
+            </div>
+            <div class="controls">
+              <input type="search" class="search-input" placeholder="Filtrar data (ex: 2026-11)..." aria-label="Filtrar data da publicação" />
+              <div class="sort-group" role="group" aria-label="Ordenar datas por">
+                <button type="button" class="sort-btn active" data-sort="count">Quantidade de indicações</button>
+                <button type="button" class="sort-btn" data-sort="value">Valor total</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrapper table-wrapper-compact">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-rank">#</th>
+                  <th class="col-name">Data da publicação</th>
+                  <th class="col-num">Quantidade de indicações</th>
+                  <th class="col-val">Valor total</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </section>
+  </template>
+
+  <script>
+    // Keep your existing window.INITIAL_DATA script here
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
