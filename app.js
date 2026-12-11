@@ -90,6 +90,15 @@
     };
   }
 
+  function parsePedeRecursos(rawVal) {
+    if (rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== "") {
+      const norm = String(rawVal).trim().toLowerCase();
+      if (["true", "1", "sim", "yes", "s", "verdadeiro"].includes(norm)) return true;
+      if (["false", "0", "nao", "não", "no", "n", "falso"].includes(norm)) return false;
+    }
+    return null;
+  }
+
   function aggregateBy(rows, field, fallbackLabel) {
     const map = new Map();
     for (const row of rows) {
@@ -233,9 +242,13 @@
     );
 
     const totalValue = rows.reduce((acc, r) => acc + (Number(r.valor) || 0), 0);
+    const withResourcesCount = rows.filter((r) => Boolean(r.pede_recursos)).length;
+    const withoutResourcesCount = rows.length - withResourcesCount;
 
     section.querySelector(".period-range").textContent = rangeLabel;
     section.querySelector(".kpi-entries").textContent = intFmt.format(rows.length);
+    section.querySelector(".kpi-resources-yes").textContent = intFmt.format(withResourcesCount);
+    section.querySelector(".kpi-resources-no").textContent = intFmt.format(withoutResourcesCount);
     section.querySelector(".kpi-value-total").textContent = currencyFmt.format(totalValue);
     section.querySelector(".kpi-autors").textContent = intFmt.format(grouped.autor.length);
     section.querySelector(".kpi-municipios").textContent = intFmt.format(grouped.municipio.length);
@@ -307,7 +320,8 @@
       municipio: headers.indexOf("municipio"),
       secretaria: headers.indexOf("secretaria_provavel"),
       data: headers.indexOf("data_publicacao"),
-      valor: headers.indexOf("valor")
+      valor: headers.indexOf("valor"),
+      pedeRecursos: headers.indexOf("pede_recursos")
     };
 
     if (idx.autor === -1 || idx.municipio === -1) {
@@ -332,12 +346,15 @@
         }
       }
 
+      const rawPedeRecursos = idx.pedeRecursos !== -1 ? r[idx.pedeRecursos] : "";
+
       parsed.push({
         autor: r[idx.autor] || "",
         municipio: r[idx.municipio] || "",
         secretaria_provavel: idx.secretaria !== -1 ? (r[idx.secretaria] || "") : "",
         data_publicacao: idx.data !== -1 ? (r[idx.data] || "") : "",
-        valor: numVal
+        valor: numVal,
+        pede_recursos: parsePedeRecursos(rawPedeRecursos)
       });
     }
 

@@ -61,6 +61,7 @@ RE_LOCAL_FINAL = re.compile(r"[,\s]*(?:no|do|ao|em)\s+munic[ií]pios?\s+de\s+[^.
 RE_BENEF = re.compile(r"[,\s]+(?:para|pela)\s+(?:a\s+)?Prefeitura\b.*$", re.I)
 RE_UF_FINAL = re.compile(r"\s*[-–/]?\s*\bSP\b\.?\s*$")
 RE_ABERTURA = re.compile(r"^[\s,]*(?:(?:para|de)\s+)?(?:(?:a|à|o|as|os)\s+)?", re.I)
+RE_PEDE_RECURSOS = re.compile(r"\brecursos\b", re.I)
 
 # Ajuste livre: o texto das indicações NÃO cita a secretaria; isto é inferência por tema.
 REGRAS_SECRETARIA = [
@@ -132,6 +133,9 @@ def inferir_secretaria(txt):
             return nome
     return ""
 
+def pede_recursos(txt):
+    return bool(RE_PEDE_RECURSOS.search(txt or ""))
+
 SITE = "https://sempapel.al.sp.gov.br"
 
 def pagina_processo(id_alesp):
@@ -172,6 +176,7 @@ def parse(pub):
             "municipio": extrair_municipio(ementa),
             "objeto": objeto,
             "secretaria_provavel": inferir_secretaria(objeto or ementa),
+            "pede_recursos": pede_recursos(ementa),
             "valor": extrair_valor(ementa),
             "ementa": ementa,
             "slug": pub["slug"],
@@ -190,7 +195,7 @@ def main(de=None, ate=None, saida="indicacoes.csv"):
     ate = ate or hoje.isoformat()
     slugs = listar_slugs(de, ate)
     campos = ["data_publicacao", "numero", "ano", "autor", "id_alesp", "numero_processo", "municipio",
-              "objeto", "secretaria_provavel", "valor", "ementa", "slug"]
+              "objeto", "secretaria_provavel", "pede_recursos","valor", "ementa", "slug"]
     vistos = chaves_existentes(saida)
     ja_existe = bool(vistos)
     with open(saida, "a" if ja_existe else "w", newline="", encoding="utf-8-sig") as f:
